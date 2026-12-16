@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, GraduationCap, Info, LogOut, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
@@ -16,7 +16,7 @@ const emptyHashes: HashState = { idCard: null, marksheet: null, feeReceipt: null
 export function ApplicationPage() {
   const navigate = useNavigate()
   const [files, setFiles] = useState<UploadState>(emptyFiles)
-  const [fileHashes, setFileHashes] = useState<HashState>(emptyHashes)
+  const fileHashes = useRef<HashState>(emptyHashes)
   const [fileErrors, setFileErrors] = useState<Partial<Record<UploadKey, string>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
@@ -24,21 +24,21 @@ export function ApplicationPage() {
   async function updateFile(key: UploadKey, file: File | null, error: string) {
     if (error || !file) {
       setFiles(current => ({ ...current, [key]: null }))
-      setFileHashes(current => ({ ...current, [key]: null }))
+      fileHashes.current = { ...fileHashes.current, [key]: null }
       setFileErrors(current => ({ ...current, [key]: error }))
       return
     }
     const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
     const fingerprint = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('')
-    const duplicate = (Object.entries(fileHashes) as [UploadKey, string | null][]).some(([otherKey, otherHash]) => otherKey !== key && otherHash === fingerprint)
+    const duplicate = (Object.entries(fileHashes.current) as [UploadKey, string | null][]).some(([otherKey, otherHash]) => otherKey !== key && otherHash === fingerprint)
     if (duplicate) {
       setFiles(current => ({ ...current, [key]: null }))
-      setFileHashes(current => ({ ...current, [key]: null }))
+      fileHashes.current = { ...fileHashes.current, [key]: null }
       setFileErrors(current => ({ ...current, [key]: 'This PDF is already selected for another document. Please choose a different file.' }))
       return
     }
     setFiles(current => ({ ...current, [key]: file }))
-    setFileHashes(current => ({ ...current, [key]: fingerprint }))
+    fileHashes.current = { ...fileHashes.current, [key]: fingerprint }
     setFileErrors(current => ({ ...current, [key]: '' }))
   }
 
