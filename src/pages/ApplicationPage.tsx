@@ -45,6 +45,15 @@ export function ApplicationPage() {
     setFileErrors(current => ({ ...current, [key]: '' }))
   }
 
+  function handleBranchDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault()
+    const droppedBranch = event.dataTransfer.getData('text/plain') || draggedBranch
+    if (branches.includes(droppedBranch)) {
+      setSelectedBranch(droppedBranch)
+    }
+    setDraggedBranch('')
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError('')
