@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, GraduationCap, Info, LogOut, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
@@ -10,6 +10,7 @@ import { Field } from '../components/ui/Field'
 type UploadKey = 'idCard' | 'marksheet' | 'feeReceipt'
 type UploadState = Record<UploadKey, File | null>
 type HashState = Record<UploadKey, string | null>
+const branches = ['Computer Engineering', 'Civil Engineering', 'Mechanical Engineering', 'Mech-Automobile Engineering', 'Information Technology', 'Artificial Intelligence and Machine Learning', 'Internet of Things and Cyber Security', 'Blockchain']
 const emptyFiles: UploadState = { idCard: null, marksheet: null, feeReceipt: null }
 const emptyHashes: HashState = { idCard: null, marksheet: null, feeReceipt: null }
 
@@ -20,6 +21,8 @@ export function ApplicationPage() {
   const [fileErrors, setFileErrors] = useState<Partial<Record<UploadKey, string>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
+  const [selectedBranch, setSelectedBranch] = useState('')
+  const [draggedBranch, setDraggedBranch] = useState('')
 
   async function updateFile(key: UploadKey, file: File | null, error: string) {
     if (error || !file) {
@@ -45,6 +48,10 @@ export function ApplicationPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError('')
+    if (!selectedBranch) {
+      setFormError('Please select your engineering branch.')
+      return
+    }
     if (Object.values(files).some(file => !file)) {
       setFormError('Please upload all three different PDF documents before continuing.')
       return
@@ -81,10 +88,20 @@ export function ApplicationPage() {
               <Card className="form-card">
                 <div className="form-section-heading"><span className="section-icon"><UserRound size={19} /></span><div><h2>Student information</h2><p>Enter your details as they appear in college records.</p></div><span className="section-number">01</span></div>
                 <div className="form-grid">
-                  <Field label="Full name" name="fullName" placeholder="Enter your full name" autoComplete="name" required />
-                  <Field label="Roll number" name="rollNumber" placeholder="e.g. 2022CO123" required />
-                  <Field label="Mobile number" name="mobile" type="tel" placeholder="+91 98765 43210" autoComplete="tel" pattern="[+0-9\\s-]{10,15}" required />
-                  <Field label="Email address" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+                  <Field label="Full Name" name="fullName" placeholder="Enter your full name" autoComplete="name" required />
+                  <Field label="Mobile Number" name="mobile" type="tel" placeholder="+91 98765 43210" autoComplete="tel" pattern="[+0-9\\s-]{10,15}" required />
+                  <Field label="G.R. Number" name="grNumber" placeholder="Enter your G.R. number" required />
+                  <Field label="Year of Admission" name="admissionYear" type="number" placeholder="e.g. 2022" min="1990" max="2026" required />
+                  <Field label="Course" name="course" placeholder="e.g. Bachelor of Engineering" required />
+                </div>
+                <div className="branch-picker">
+                  <div className="branch-picker__heading"><label className="field__label">Branch <span className="required-mark">*</span></label><span>Drag a branch into the selection area, or tap to choose.</span></div>
+                  <div className="branch-options" aria-label="Available engineering branches">
+                    {branches.map(branch => <button type="button" key={branch} draggable onDragStart={event => { setDraggedBranch(branch); event.dataTransfer.setData('text/plain', branch); event.dataTransfer.effectAllowed = 'copy' }} onClick={() => setSelectedBranch(branch)} className={`branch-option ${selectedBranch === branch ? 'branch-option--selected' : ''}`} aria-pressed={selectedBranch === branch}><span className="branch-option__grip">⠿</span>{branch}</button>)}
+                  </div>
+                  <div className={`branch-dropzone ${selectedBranch ? 'branch-dropzone--filled' : ''}`} onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }} onDrop={handleBranchDrop} onClick={() => { if (selectedBranch) setSelectedBranch('') }} role="region" aria-label="Selected branch drop area">
+                    {selectedBranch ? <><CheckCircle2 size={18} /><span><small>Selected branch</small><strong>{selectedBranch}</strong></span><em>Click to clear</em></> : <><FileUp size={19} /><span>Drop your branch here to select it</span></>}
+                  </div>
                 </div>
               </Card>
               <Card className="form-card documents-card">
@@ -106,7 +123,7 @@ export function ApplicationPage() {
           <aside className="application-aside"><Card className="aside-card">
             <div className="aside-card__top"><span className="aside-icon"><Info size={19} /></span><h3>{submitted ? 'Application journey' : 'Before you begin'}</h3></div>
             <p>{submitted ? 'Your LC application moves through these stages before it is ready.' : 'Please keep the following ready before filling out your application.'}</p>
-            <ul>{(submitted ? ['Application received', 'Document verification', 'College approval', 'LC issued'] : ['Your college roll number', 'An active mobile number and email', 'Three different PDF documents']).map(item => <li key={item}><CheckCircle2 size={16} /> {item}</li>)}</ul>
+            <ul>{(submitted ? ['Application received', 'Document verification', 'College approval', 'LC issued'] : ['Your G.R. number and admission year', 'Your course and engineering branch', 'Three different PDF documents']).map(item => <li key={item}><CheckCircle2 size={16} /> {item}</li>)}</ul>
             <div className="aside-tip"><strong>{submitted ? 'Keep an eye on your status' : 'Document guidelines'}</strong><span>{submitted ? 'The college office will update each stage once the application workflow is connected.' : 'Each PDF should be clear, different, and no larger than 10 MB.'}</span></div>
           </Card>
           <div className="help-card"><span className="help-card__icon"><Info size={17} /></span><div><strong>Need assistance?</strong><p>For help with your LC application, please contact the college office.</p></div></div></aside>
