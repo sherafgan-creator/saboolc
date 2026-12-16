@@ -1,13 +1,13 @@
-function App() {
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { LoginPage } from './pages/LoginPage'
+import { ApplicationPage } from './pages/ApplicationPage'
+
+export default function App() {
   return (
-    <main className="app-shell">
-      <section className="welcome-card" aria-labelledby="welcome-title">
-        <span className="eyebrow">React + TypeScript</span>
-        <h1 id="welcome-title">Welcome to Saboolc</h1>
-        <p>Your application is ready for its next feature.</p>
-      </section>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/application" element={<ApplicationPage />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   )
 }
-
-export default App
