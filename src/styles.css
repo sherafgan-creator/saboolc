@@ -221,3 +221,28 @@ button { cursor: pointer; }
   .status-step { gap:11px; min-height:105px; }
   .status-step__content > div { gap:6px; }
 }
+
+
+/* Engineering branch drag-and-drop selector */
+.branch-picker { display:flex; flex-direction:column; gap:11px; margin-top:22px; }
+.branch-picker__heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.branch-picker__heading > span { color:var(--muted); font-size:10px; text-align:right; }
+.branch-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.branch-option { min-height:46px; display:flex; align-items:center; gap:9px; padding:10px 11px; border:1px solid #e1e6ef; border-radius:9px; background:#fff; color:#526078; text-align:left; font-size:10px; font-weight:650; line-height:1.45; cursor:grab; transition:border .16s,background .16s,color .16s,box-shadow .16s; }
+.branch-option:hover { border-color:#aab8d2; background:#f8faff; }
+.branch-option:active { cursor:grabbing; }
+.branch-option--selected { border-color:#8fa3ca; background:#f1f5fc; color:var(--primary); box-shadow:inset 0 0 0 1px #dce4f2; }
+.branch-option__grip { color:#a2adbf; font-size:17px; line-height:1; }
+.branch-dropzone { min-height:68px; display:flex; align-items:center; justify-content:center; gap:10px; padding:13px; border:1px dashed #aebbd1; border-radius:10px; background:#f8faff; color:#71809b; font-size:11px; text-align:center; }
+.branch-dropzone > svg { flex:none; color:#7288b2; }
+.branch-dropzone--filled { justify-content:flex-start; border-style:solid; border-color:#c9ddcf; background:#f5fbf7; color:#3e7957; text-align:left; }
+.branch-dropzone--filled > svg { color:#4b9569; }
+.branch-dropzone > span { display:flex; flex:1; flex-direction:column; gap:3px; }
+.branch-dropzone small { color:#81958a; font-size:9px; }
+.branch-dropzone strong { color:#315f43; font-size:11px; }
+.branch-dropzone em { color:#879487; font-size:9px; font-style:normal; }
+@media (max-width:520px) {
+  .branch-options { grid-template-columns:1fr; }
+  .branch-picker__heading { align-items:flex-start; flex-direction:column; gap:5px; }
+  .branch-picker__heading > span { text-align:left; }
+}
