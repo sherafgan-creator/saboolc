@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, GraduationCap, Info, LogOut, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, FileUp, GraduationCap, Info, LogOut, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
 import { FileUpload } from '../components/FileUpload'
