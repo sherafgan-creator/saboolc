@@ -1,4 +1,4 @@
-import { FileCheck2, FileUp, FileWarning, X } from 'lucide-react'
+import { FileCheck2, FileUp, X } from 'lucide-react'
 import { useRef } from 'react'
 
 type FileUploadProps = {
