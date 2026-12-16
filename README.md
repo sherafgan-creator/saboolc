@@ -1,21 +1,33 @@
-# Saboolc
+# M.H. Saboo Siddik College — LC Application
 
-A React + TypeScript application powered by Vite.
+A responsive React + TypeScript frontend prototype for the college Leaving Certificate application.
 
-## Requirements
+## Routes
 
-- Node.js 20.19+ or 22.12+
-- npm
+- `/login` — College-branded sign-in screen. Google sign-in is intentionally simulated.
+- `/application` — Student details and required document upload form.
+- All other paths redirect to `/login`; there is no homepage.
 
 ## Getting started
+
+Requires Node.js 20.19+ or 22.12+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+## Build
 
-- `npm run dev` — start the local development server
-- `npm run build` — type-check and create a production build
-- `npm run preview` — preview the production build
+```bash
+npm run build
+npm run preview
+```
+
+## Prototype notes
+
+- Authentication is bypassed: the Google button navigates directly to the application form.
+- The form validates required student fields and accepts PDF uploads up to 10 MB each.
+- Submitting displays a local confirmation only. No student information or documents are sent or persisted.
+- Replace the placeholder MHSS mark with the official college logo when supplied.
+- The interface uses reusable, shadcn-inspired UI primitives and Lucide icons, with design tokens in `src/styles.css`.
