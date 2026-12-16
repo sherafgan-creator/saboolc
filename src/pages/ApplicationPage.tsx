@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, FileUp, GraduationCap, Info, LogOut, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
@@ -22,7 +22,6 @@ export function ApplicationPage() {
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
   const [selectedBranch, setSelectedBranch] = useState('')
-  const [draggedBranch, setDraggedBranch] = useState('')
 
   async function updateFile(key: UploadKey, file: File | null, error: string) {
     if (error || !file) {
@@ -43,15 +42,6 @@ export function ApplicationPage() {
     setFiles(current => ({ ...current, [key]: file }))
     fileHashes.current = { ...fileHashes.current, [key]: fingerprint }
     setFileErrors(current => ({ ...current, [key]: '' }))
-  }
-
-  function handleBranchDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault()
-    const droppedBranch = event.dataTransfer.getData('text/plain') || draggedBranch
-    if (branches.includes(droppedBranch)) {
-      setSelectedBranch(droppedBranch)
-    }
-    setDraggedBranch('')
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -104,13 +94,11 @@ export function ApplicationPage() {
                   <Field label="Course" name="course" placeholder="e.g. Bachelor of Engineering" required />
                 </div>
                 <div className="branch-picker">
-                  <div className="branch-picker__heading"><label className="field__label">Branch <span className="required-mark">*</span></label><span>Drag a branch into the selection area, or tap to choose.</span></div>
-                  <div className="branch-options" aria-label="Available engineering branches">
-                    {branches.map(branch => <button type="button" key={branch} draggable onDragStart={event => { setDraggedBranch(branch); event.dataTransfer.setData('text/plain', branch); event.dataTransfer.effectAllowed = 'copy' }} onClick={() => setSelectedBranch(branch)} className={`branch-option ${selectedBranch === branch ? 'branch-option--selected' : ''}`} aria-pressed={selectedBranch === branch}><span className="branch-option__grip">⠿</span>{branch}</button>)}
-                  </div>
-                  <div className={`branch-dropzone ${selectedBranch ? 'branch-dropzone--filled' : ''}`} onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }} onDrop={handleBranchDrop} onClick={() => { if (selectedBranch) setSelectedBranch('') }} role="region" aria-label="Selected branch drop area">
-                    {selectedBranch ? <><CheckCircle2 size={18} /><span><small>Selected branch</small><strong>{selectedBranch}</strong></span><em>Click to clear</em></> : <><FileUp size={19} /><span>Drop your branch here to select it</span></>}
-                  </div>
+                  <label className="field__label" htmlFor="branch">Branch <span className="required-mark">*</span></label>
+                  <select id="branch" name="branch" className="field__input branch-select" value={selectedBranch} onChange={event => setSelectedBranch(event.target.value)} required>
+                    <option value="" disabled>Select your engineering branch</option>
+                    {branches.map(branch => <option key={branch} value={branch}>{branch}</option>)}
+                  </select>
                 </div>
               </Card>
               <Card className="form-card documents-card">
