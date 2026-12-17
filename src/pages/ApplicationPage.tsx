@@ -10,7 +10,7 @@ import { Field } from '../components/ui/Field'
 type UploadKey = 'idCard' | 'marksheet' | 'feeReceipt'
 type UploadState = Record<UploadKey, File | null>
 type HashState = Record<UploadKey, string | null>
-const bachelorBranches = ['Computer Engineering', 'Civil Engineering', 'Mechanical Engineering', 'Mech-Automobile Engineering', 'Information Technology', 'Artificial Intelligence and Machine Learning', 'Internet of Things and Cyber Security', 'Blockchain']
+const bachelorBranches = ['Computer Engineering', 'Civil Engineering', 'Mechanical Engineering', 'Mech-Automobile Engineering', 'Information Technology', 'Artificial Intelligence and Machine Learning', 'Internet of Things and Cyber Security', 'Electronics and Telecommunication']
 const masterBranches = ['Construction Engineering and Management', 'Artificial Intelligence and Machine Learning']
 const emptyFiles: UploadState = { idCard: null, marksheet: null, feeReceipt: null }
 const emptyHashes: HashState = { idCard: null, marksheet: null, feeReceipt: null }
