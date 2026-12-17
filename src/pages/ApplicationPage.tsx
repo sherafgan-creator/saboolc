@@ -83,11 +83,26 @@ export function ApplicationPage() {
             {submitted ? <Card className="status-card">
               <div className="status-card__heading"><div><p className="eyebrow">APPLICATION TRACKER</p><h2>Application status</h2><p>Your application progress will appear here.</p></div><span className="status-pill"><span /> In progress</span></div>
               <div className="status-summary"><span className="status-summary__icon"><CheckCircle2 size={22} /></span><div><strong>Application details completed</strong><span>Your form is ready for the college review process.</span></div></div>
-              <div className="status-steps" aria-label="Application progress">
+              <div className="status-steps" aria-label="Application verification progress">
                 <div className="status-step status-step--complete"><span className="status-step__marker"><Check size={16} /></span><div className="status-step__content"><div><h3>Application received</h3><span className="status-step__state">Completed</span></div><p>Your application details and required documents have been added in this prototype.</p></div></div>
-                <div className="status-step status-step--current"><span className="status-step__marker"><Clock3 size={16} /></span><div className="status-step__content"><div><h3>Document verification</h3><span className="status-step__state">Current stage</span></div><p>The college office will verify your ID card, final year marksheet, and fee receipt.</p></div></div>
-                <div className="status-step status-step--pending"><span className="status-step__marker"><span>3</span></span><div className="status-step__content"><div><h3>College approval</h3><span className="status-step__state">Upcoming</span></div><p>Your application will move here after document verification.</p></div></div>
-                <div className="status-step status-step--pending"><span className="status-step__marker"><span>4</span></span><div className="status-step__content"><div><h3>Leaving certificate issued</h3><span className="status-step__state">Upcoming</span></div><p>You will be notified when your LC is ready for collection.</p></div></div>
+                {[
+                  'Head of the Department',
+                  'Incharge F.E.',
+                  'Training and Placement Cell',
+                  'Workshop Supdt',
+                  'Librarian',
+                  'Accountant / Fees Clerk',
+                  'Remarks of Registrar',
+                  'Date of issue of LC No.',
+                ].map((stage, index) => (
+                  <div className={`status-step ${index === 0 ? 'status-step--current' : 'status-step--pending'}`} key={stage}>
+                    <span className="status-step__marker">{index === 0 ? <Clock3 size={16} /> : <span>{index + 2}</span>}</span>
+                    <div className="status-step__content">
+                      <div><h3>{stage}</h3><span className="status-step__state">{index === 0 ? 'Current stage' : 'Upcoming'}</span></div>
+                      <p>{index === 0 ? 'Your application is awaiting verification by the Head of the Department.' : 'This stage will be updated after the previous verification is completed.'}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
               <div className="status-demo-note"><Info size={17} /><p><strong>Prototype status:</strong> This is sample progress for the frontend preview. Your information and PDFs are not sent to the college, and status updates are not connected to a backend yet.</p></div>
             </Card> : <form onSubmit={handleSubmit}>
