@@ -17,7 +17,7 @@ function openDB(): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
   });
 }
-export function makeStages(): ReviewStage[] { return STAGES.map((name,i)=>({name,status:i===0?'approved':i===1?'in_review':'pending',note:i===0?'Application received.': ''})); }
+export function makeStages(): ReviewStage[] { return STAGES.map((name,i)=>{ const status: StageStatus = i===0?'approved':i===1?'in_review':'pending'; return {name,status,note:i===0?'Application received.':''}; }); }
 export async function saveApplication(app: LCApplication) {
   const db=await openDB(); await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(app);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
   window.dispatchEvent(new Event('saboolc-applications-updated'));
