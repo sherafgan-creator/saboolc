@@ -131,13 +131,13 @@ export function ApplicationPage() {
               <div className="form-actions"><p><span>*</span> Required fields</p><Button type="submit" className="submit-button">Review application <ArrowRight size={17} /></Button></div>
             </form>}
           </div>
-          <aside className="application-aside"><Card className="aside-card">
-            <div className="aside-card__top"><span className="aside-icon"><Info size={19} /></span><h3>{submitted ? 'Application journey' : 'Before you begin'}</h3></div>
-            <p>{submitted ? 'Your LC application moves through these stages before it is ready.' : 'Please keep the following ready before filling out your application.'}</p>
-            <ul>{(submitted ? ['Application received', 'Document verification', 'College approval', 'LC issued'] : ['Your G.R. number and admission year', 'Your course and engineering branch', 'Three different PDF documents']).map(item => <li key={item}><CheckCircle2 size={16} /> {item}</li>)}</ul>
-            <div className="aside-tip"><strong>{submitted ? 'Keep an eye on your status' : 'Document guidelines'}</strong><span>{submitted ? 'The college office will update each stage once the application workflow is connected.' : 'Each PDF should be clear, different, and no larger than 10 MB.'}</span></div>
+          {!submitted && <aside className="application-aside"><Card className="aside-card">
+            <div className="aside-card__top"><span className="aside-icon"><Info size={19} /></span><h3>Before you begin</h3></div>
+            <p>Please keep the following ready before filling out your application.</p>
+            <ul>{['Your G.R. number and admission year', 'Your course and engineering branch', 'Three different PDF documents'].map(item => <li key={item}><CheckCircle2 size={16} /> {item}</li>)}</ul>
+            <div className="aside-tip"><strong>Document guidelines</strong><span>Each PDF should be clear, different, and no larger than 10 MB.</span></div>
           </Card>
-          <div className="help-card"><span className="help-card__icon"><Info size={17} /></span><div><strong>Need assistance?</strong><p>For help with your LC application, please contact the college office.</p></div></div></aside>
+          <div className="help-card"><span className="help-card__icon"><Info size={17} /></span><div><strong>Need assistance?</strong><p>For help with your LC application, please contact the college office.</p></div></div></aside>}
         </div>
         <footer className="page-footer"><span>© M.H. Saboo Siddik College of Engineering</span><span>Leaving Certificate Application Portal</span></footer>
       </div>
