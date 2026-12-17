@@ -1,161 +1,35 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, FileUp, GraduationCap, Info, LogOut, UserRound } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText, GraduationCap, Info, LogOut, UserRound, MessageCircle, UploadCloud } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
 import { FileUpload } from '../components/FileUpload'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field } from '../components/ui/Field'
+import { getApplications, makeStages, saveApplication, type LCApplication } from '../lib/lcStore'
 
 type UploadKey = 'idCard' | 'marksheet' | 'feeReceipt'
 type UploadState = Record<UploadKey, File | null>
-type HashState = Record<UploadKey, string | null>
-const bachelorBranches = ['Computer Engineering', 'Civil Engineering', 'Mechanical Engineering', 'Mech-Automobile Engineering', 'Information Technology', 'Artificial Intelligence and Machine Learning', 'Internet of Things and Cyber Security', 'Electronics and Telecommunication']
-const masterBranches = ['Construction Engineering and Management', 'Artificial Intelligence and Machine Learning']
-const emptyFiles: UploadState = { idCard: null, marksheet: null, feeReceipt: null }
-const emptyHashes: HashState = { idCard: null, marksheet: null, feeReceipt: null }
-
-export function ApplicationPage() {
-  const navigate = useNavigate()
-  const [files, setFiles] = useState<UploadState>(emptyFiles)
-  const fileHashes = useRef<HashState>(emptyHashes)
-  const [fileErrors, setFileErrors] = useState<Partial<Record<UploadKey, string>>>({})
-  const [submitted, setSubmitted] = useState(false)
-  const [formError, setFormError] = useState('')
-  const [selectedCourse, setSelectedCourse] = useState('')
-  const [selectedBranch, setSelectedBranch] = useState('')
-  const branches = selectedCourse === 'Master Degree' ? masterBranches : selectedCourse === 'Bachelor Degree' ? bachelorBranches : []
-
-  async function updateFile(key: UploadKey, file: File | null, error: string) {
-    if (error || !file) {
-      setFiles(current => ({ ...current, [key]: null }))
-      fileHashes.current = { ...fileHashes.current, [key]: null }
-      setFileErrors(current => ({ ...current, [key]: error }))
-      return
-    }
-    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
-    const fingerprint = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('')
-    const duplicate = (Object.entries(fileHashes.current) as [UploadKey, string | null][]).some(([otherKey, otherHash]) => otherKey !== key && otherHash === fingerprint)
-    if (duplicate) {
-      setFiles(current => ({ ...current, [key]: null }))
-      fileHashes.current = { ...fileHashes.current, [key]: null }
-      setFileErrors(current => ({ ...current, [key]: 'This PDF is already selected for another document. Please choose a different file.' }))
-      return
-    }
-    setFiles(current => ({ ...current, [key]: file }))
-    fileHashes.current = { ...fileHashes.current, [key]: fingerprint }
-    setFileErrors(current => ({ ...current, [key]: '' }))
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormError('')
-    if (!selectedCourse) {
-      setFormError('Please select your course.')
-      return
-    }
-    if (!selectedBranch) {
-      setFormError('Please select your engineering branch.')
-      return
-    }
-    if (Object.values(files).some(file => !file)) {
-      setFormError('Please upload all three different PDF documents before continuing.')
-      return
-    }
-    setSubmitted(true)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  return (
-    <main className="application-page">
-      <header className="site-header"><div className="site-header__inner">
-        <div className="site-brand"><BrandMark compact /><span><strong>M.H. Saboo Siddik</strong><small>COLLEGE OF ENGINEERING</small></span></div>
-        <div className="header-actions"><span className="prototype-tag"><span /> Prototype mode</span><button className="header-exit" onClick={() => navigate('/login')}><LogOut size={16} /><span>Exit</span></button></div>
-      </div></header>
-      <div className="application-shell">
-        <button className="back-link" onClick={() => submitted ? setSubmitted(false) : navigate('/login')}><ArrowLeft size={16} /> {submitted ? 'Back to application' : 'Back to sign in'}</button>
-        <div className="application-intro">
-          <div className="application-intro__icon"><GraduationCap size={25} /></div>
-          <div><p className="eyebrow">STUDENT SERVICES / LEAVING CERTIFICATE</p><h1>Leaving Certificate <span>Application</span></h1><p>{submitted ? 'Track the progress of your Leaving Certificate application.' : 'Complete the details below to submit your LC application.'}</p></div>
-        </div>
-        <div className="application-layout">
-          <div className="form-column">
-            {submitted ? <Card className="status-card">
-              <div className="status-card__heading"><div><p className="eyebrow">APPLICATION TRACKER</p><h2>Application status</h2><p>Your application progress will appear here.</p></div><span className="status-pill"><span /> In progress</span></div>
-              <div className="status-summary"><span className="status-summary__icon"><CheckCircle2 size={22} /></span><div><strong>Application details completed</strong><span>Your form is ready for the college review process.</span></div></div>
-              <div className="status-steps" aria-label="Application verification progress">
-                <div className="status-step status-step--complete"><span className="status-step__marker"><Check size={16} /></span><div className="status-step__content"><div><h3>Application received</h3><span className="status-step__state">Completed</span></div><p>Your application details and required documents have been added in this prototype.</p></div></div>
-                {[
-                  'Head of the Department',
-                  'Incharge F.E.',
-                  'Training and Placement Cell',
-                  'Workshop Supdt',
-                  'Librarian',
-                  'Accountant / Fees Clerk',
-                  'Remarks of Registrar',
-                  'Date of issue of LC No.',
-                ].map((stage, index) => (
-                  <div className={`status-step ${index === 0 ? 'status-step--current' : 'status-step--pending'}`} key={stage}>
-                    <span className="status-step__marker">{index === 0 ? <Clock3 size={16} /> : <span>{index + 2}</span>}</span>
-                    <div className="status-step__content">
-                      <div><h3>{stage}</h3><span className="status-step__state">{index === 0 ? 'Current stage' : 'Upcoming'}</span></div>
-                      <p>{index === 0 ? 'Your application is awaiting verification by the Head of the Department.' : 'This stage will be updated after the previous verification is completed.'}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="status-demo-note"><Info size={17} /><p><strong>Prototype status:</strong> This is sample progress for the frontend preview. Your information and PDFs are not sent to the college, and status updates are not connected to a backend yet.</p></div>
-            </Card> : <form onSubmit={handleSubmit}>
-              <Card className="form-card">
-                <div className="form-section-heading"><span className="section-icon"><UserRound size={19} /></span><div><h2>Student information</h2><p>Enter your details as they appear in college records.</p></div><span className="section-number">01</span></div>
-                <div className="form-grid">
-                  <Field label="Full Name" name="fullName" placeholder="Enter your full name" autoComplete="name" required />
-                  <Field label="Mobile Number" name="mobile" type="tel" placeholder="+91 98765 43210" autoComplete="tel" pattern="[+0-9\\s-]{10,15}" required />
-                  <Field label="G.R. Number" name="grNumber" placeholder="Enter your G.R. number" required />
-                  <Field label="Year of Admission" name="admissionYear" type="number" placeholder="e.g. 2022" min="1990" max="2026" required />
-                  <div className="field">
-                    <label className="field__label" htmlFor="course">Course <span className="required-mark">*</span></label>
-                    <select id="course" name="course" className="field__input" value={selectedCourse} onChange={event => { setSelectedCourse(event.target.value); setSelectedBranch('') }} required>
-                      <option value="" disabled>Select your course</option>
-                      <option value="Bachelor Degree">Bachelor Degree</option>
-                      <option value="Master Degree">Master Degree</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="branch-picker">
-                  <label className="field__label" htmlFor="branch">Branch <span className="required-mark">*</span></label>
-                  <select id="branch" name="branch" className="field__input branch-select" value={selectedBranch} disabled={!selectedCourse} onChange={event => setSelectedBranch(event.target.value)} required>
-                    <option value="" disabled>{selectedCourse ? "Select your branch" : "Select a course first"}</option>
-                    {branches.map(branch => <option key={branch} value={branch}>{branch}</option>)}
-                  </select>
-                </div>
-              </Card>
-              <Card className="form-card documents-card">
-                <div className="form-section-heading"><span className="section-icon"><FileText size={19} /></span><div><h2>Required documents</h2><p>Upload three separate, clear PDF documents.</p></div><span className="section-number">02</span></div>
-                <div className="document-list">
-                  <FileUpload id="id-card" label="College ID card" description="Your own college ID card PDF" file={files.idCard} onChange={(file, error) => updateFile('idCard', file, error)} />
-                  {fileErrors.idCard && <p className="field-error">{fileErrors.idCard}</p>}
-                  <FileUpload id="marksheet" label="Final year marksheet" description="Your final year marksheet PDF" file={files.marksheet} onChange={(file, error) => updateFile('marksheet', file, error)} />
-                  {fileErrors.marksheet && <p className="field-error">{fileErrors.marksheet}</p>}
-                  <FileUpload id="fee-receipt" label="Final year fee receipt" description="Your final year fee receipt PDF" file={files.feeReceipt} onChange={(file, error) => updateFile('feeReceipt', file, error)} />
-                  {fileErrors.feeReceipt && <p className="field-error">{fileErrors.feeReceipt}</p>}
-                </div>
-                <p className="document-uniqueness"><CheckCircle2 size={15} /> Each document must be a different PDF file.</p>
-              </Card>
-              {formError && <p className="form-error"><Info size={16} />{formError}</p>}
-              <div className="form-actions"><p><span>*</span> Required fields</p><Button type="submit" className="submit-button">Review application <ArrowRight size={17} /></Button></div>
-            </form>}
-          </div>
-          {!submitted && <aside className="application-aside"><Card className="aside-card">
-            <div className="aside-card__top"><span className="aside-icon"><Info size={19} /></span><h3>Before you begin</h3></div>
-            <p>Please keep the following ready before filling out your application.</p>
-            <ul>{['Your G.R. number and admission year', 'Your course and engineering branch', 'Three different PDF documents'].map(item => <li key={item}><CheckCircle2 size={16} /> {item}</li>)}</ul>
-            <div className="aside-tip"><strong>Document guidelines</strong><span>Each PDF should be clear, different, and no larger than 10 MB.</span></div>
-          </Card>
-          <div className="help-card"><span className="help-card__icon"><Info size={17} /></span><div><strong>Need assistance?</strong><p>For help with your LC application, please contact the college office.</p></div></div></aside>}
-        </div>
-        <footer className="page-footer"><span>© M.H. Saboo Siddik College of Engineering</span><span>Leaving Certificate Application Portal</span></footer>
-      </div>
-    </main>
-  )
+const bachelorBranches = ['Computer Engineering','Civil Engineering','Mechanical Engineering','Mech-Automobile Engineering','Information Technology','Artificial Intelligence and Machine Learning','Internet of Things and Cyber Security','Electronics and Telecommunication']
+const masterBranches = ['Construction Engineering and Management','Artificial Intelligence and Machine Learning']
+const emptyFiles:UploadState={idCard:null,marksheet:null,feeReceipt:null}
+const toDataUrl=(file:File)=>new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)})
+export function ApplicationPage(){
+ const navigate=useNavigate();const [files,setFiles]=useState<UploadState>(emptyFiles);const hashes=useRef<Partial<Record<UploadKey,string>>>({})
+ const [errors,setErrors]=useState<Partial<Record<UploadKey,string>>>({});const [application,setApplication]=useState<LCApplication|null>(null)
+ const [grLookup,setGrLookup]=useState('');const [selectedCourse,setSelectedCourse]=useState('');const [selectedBranch,setSelectedBranch]=useState('')
+ const [formError,setFormError]=useState('');const [studentMessage,setStudentMessage]=useState('');const [extraFiles,setExtraFiles]=useState<Record<string,File>>({})
+ const branches=selectedCourse==='Master Degree'?masterBranches:selectedCourse==='Bachelor Degree'?bachelorBranches:[]
+ async function lookup(){if(!grLookup.trim())return;const list=await getApplications();const found=list.find(a=>a.grNumber.toLowerCase()===grLookup.trim().toLowerCase());if(found)setApplication(found);else setFormError('No application found for this G.R. number in this browser.')}
+ useEffect(()=>{if(application){const fn=async()=>{const latest=await getApplications();setApplication(latest.find(a=>a.id===application.id)||application)};window.addEventListener('saboolc-applications-updated',fn);return()=>window.removeEventListener('saboolc-applications-updated',fn)}},[application])
+ async function updateFile(key:UploadKey,file:File|null,error:string){if(error||!file){setFiles(v=>({...v,[key]:null}));delete hashes.current[key];setErrors(v=>({...v,[key]:error}));return}const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());const hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');if(Object.entries(hashes.current).some(([k,v])=>k!==key&&v===hash)){setErrors(v=>({...v,[key]:'This PDF is already selected for another document.'}));return}hashes.current[key]=hash;setFiles(v=>({...v,[key]:file}));setErrors(v=>({...v,[key]:''}))}
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setFormError('');if(!selectedCourse||!selectedBranch){setFormError('Please select your course and branch.');return}if(Object.values(files).some(f=>!f)){setFormError('Please upload all three different PDF documents.');return}const form=new FormData(e.currentTarget);const docKeys:UploadKey[]=['idCard','marksheet','feeReceipt'];const docNames=['College ID card','Final year marksheet','Final year fee receipt'];const docs=await Promise.all(docKeys.map(async(k,i)=>[k,{name:files[k]!.name,size:files[k]!.size,type:files[k]!.type,dataUrl:await toDataUrl(files[k]!)}] as const));const app:LCApplication={id:crypto.randomUUID(),fullName:String(form.get('fullName')||''),mobile:String(form.get('mobile')||''),grNumber:String(form.get('grNumber')||''),admissionYear:String(form.get('admissionYear')||''),course:selectedCourse,branch:selectedBranch,createdAt:new Date().toISOString(),overallStatus:'In review',documents:Object.fromEntries(docs),extraDocuments:[],stages:makeStages(),messages:[]};await saveApplication(app);setApplication(app);setGrLookup(app.grNumber);window.scrollTo({top:0,behavior:'smooth'});void docNames}
+ async function sendReply(e:FormEvent){e.preventDefault();if(!application||!studentMessage.trim())return;const next={...application,messages:[...application.messages,{id:crypto.randomUUID(),from:'student' as const,text:studentMessage.trim(),createdAt:new Date().toISOString()}]};await saveApplication(next);setApplication(next);setStudentMessage('')}
+ async function uploadExtra(id:number){if(!application||!extraFiles[String(id)])return;const file=extraFiles[String(id)];const dataUrl=await toDataUrl(file);const extra=application.extraDocuments.map((d,i)=>i===id?{name:file.name,size:file.size,type:file.type,dataUrl,requested:false}:d);const next={...application,extraDocuments:extra};await saveApplication(next);setApplication(next);setExtraFiles(v=>{const n={...v};delete n[String(id)];return n})}
+ return <main className="application-page"><header className="site-header"><div className="site-header__inner"><div className="site-brand"><BrandMark compact/><span><strong>M.H. Saboo Siddik</strong><small>COLLEGE OF ENGINEERING</small></span></div><div className="header-actions"><span className="prototype-tag"><span/> Demo mode</span><button className="header-exit" onClick={()=>navigate('/login')}><LogOut size={16}/><span>Exit</span></button></div></div></header><div className="application-shell"><button className="back-link" onClick={()=>application?setApplication(null):navigate('/login')}><ArrowLeft size={16}/> {application?'New application':'Back to sign in'}</button><div className="application-intro"><div className="application-intro__icon"><GraduationCap size={25}/></div><div><p className="eyebrow">STUDENT SERVICES / LEAVING CERTIFICATE</p><h1>Leaving Certificate <span>Application</span></h1><p>{application?'Track your application and respond to college requests.':'Complete the details below to submit your LC application.'}</p></div></div>
+ {application?<div className="form-column"><Card className="status-card"><div className="status-card__heading"><div><p className="eyebrow">APPLICATION TRACKER</p><h2>Application status</h2><p>Application ID: {application.id.slice(0,8).toUpperCase()}</p></div><span className="status-pill">{application.overallStatus}</span></div><div className="status-summary"><span className="status-summary__icon"><CheckCircle2 size={22}/></span><div><strong>{application.fullName}</strong><span>G.R. Number: {application.grNumber} · {application.course} · {application.branch}</span></div></div><div className="status-steps">{application.stages.map((stage,i)=><div className={'status-step status-step--'+(stage.status==='approved'?'complete':stage.status==='in_review'?'current':'pending')} key={stage.name}><span className="status-step__marker">{stage.status==='approved'?<Check size={16}/>:stage.status==='in_review'?<Clock3 size={16}/>:i+1}</span><div className="status-step__content"><div><h3>{stage.name}</h3><span className="status-step__state">{stage.status.replace('_',' ')}</span></div>{stage.note&&<p>{stage.note}</p>}</div></div>)}</div><div className="status-demo-note"><Info size={17}/><p>Demo storage: this application is saved only in this browser. For production use, connect a secure server and file storage.</p></div></Card>
+ <Card className="form-card student-messages"><div className="form-section-heading"><span className="section-icon"><MessageCircle size={19}/></span><div><h2>College messages</h2><p>Questions and updates from the reviewing staff.</p></div></div>{application.messages.map(m=><div className={'student-message student-message--'+m.from} key={m.id}><strong>{m.from==='admin'?'College office':'You'}</strong><p>{m.text}</p><small>{new Date(m.createdAt).toLocaleString()}</small></div>)}{!application.messages.length&&<p className="admin-muted">No messages yet.</p>}<form className="admin-message-form" onSubmit={sendReply}><textarea rows={3} value={studentMessage} onChange={e=>setStudentMessage(e.target.value)} placeholder="Reply to the college office..."/><Button type="submit"><MessageCircle size={16}/> Send reply</Button></form></Card>
+ <Card className="form-card"><div className="form-section-heading"><span className="section-icon"><UploadCloud size={19}/></span><div><h2>Additional documents</h2><p>Upload any documents requested by the college.</p></div></div>{application.extraDocuments.map((doc,i)=><div className="requested-doc" key={i}><div><strong>{doc.name}</strong><small>{doc.requested?'Requested by college':doc.name+' uploaded'}</small></div>{doc.requested?<div className="requested-doc-upload"><input type="file" accept="application/pdf,.pdf" onChange={e=>{const f=e.target.files?.[0];if(f)setExtraFiles(v=>({...v,[String(i)]:f}))}}/><Button type="button" disabled={!extraFiles[String(i)]} onClick={()=>void uploadExtra(i)}>Upload PDF</Button></div>:<CheckCircle2 size={18}/>}</div>)}</Card></div>:<div className="application-layout"><div className="form-column"><Card className="form-card"><div className="form-section-heading"><span className="section-icon"><SearchIcon/></span><div><h2>Find your application</h2><p>Already submitted? Enter your G.R. number to view status and messages.</p></div></div><div className="student-lookup"><input value={grLookup} onChange={e=>setGrLookup(e.target.value)} placeholder="Enter G.R. number"/><Button type="button" onClick={()=>void lookup()}>Find application</Button></div>{formError&&<p className="form-error"><Info size={16}/>{formError}</p>}</Card><form onSubmit={submit}><Card className="form-card"><div className="form-section-heading"><span className="section-icon"><UserRound size={19}/></span><div><h2>Student information</h2><p>Enter your details as they appear in college records.</p></div><span className="section-number">01</span></div><div className="form-grid"><Field label="Full Name" name="fullName" placeholder="Enter your full name" autoComplete="name" required/><Field label="Mobile Number" name="mobile" type="tel" placeholder="+91 98765 43210" required/><Field label="G.R. Number" name="grNumber" placeholder="Enter your G.R. number" required/><Field label="Year of Admission" name="admissionYear" type="number" placeholder="e.g. 2022" min="1990" max="2026" required/><div className="field"><label className="field__label" htmlFor="course">Course <span className="required-mark">*</span></label><select id="course" className="field__input" value={selectedCourse} onChange={e=>{setSelectedCourse(e.target.value);setSelectedBranch('')}} required><option value="">Select your course</option><option>Bachelor Degree</option><option>Master Degree</option></select></div></div><div className="branch-picker"><label className="field__label" htmlFor="branch">Branch <span className="required-mark">*</span></label><select id="branch" className="field__input branch-select" value={selectedBranch} disabled={!selectedCourse} onChange={e=>setSelectedBranch(e.target.value)} required><option value="">Select your branch</option>{branches.map(b=><option key={b}>{b}</option>)}</select></div></Card><Card className="form-card documents-card"><div className="form-section-heading"><span className="section-icon"><FileText size={19}/></span><div><h2>Required documents</h2><p>Upload three separate PDF documents.</p></div><span className="section-number">02</span></div><div className="document-list">{(['idCard','marksheet','feeReceipt'] as UploadKey[]).map((key,i)=><div key={key}><FileUpload id={key} label={['College ID card','Final year marksheet','Final year fee receipt'][i]} description={['Your own college ID card PDF','Your final year marksheet PDF','Your final year fee receipt PDF'][i]} file={files[key]} onChange={(f,err)=>void updateFile(key,f,err)}/>{errors[key]&&<p className="field-error">{errors[key]}</p>}</div>)}</div><p className="document-uniqueness"><CheckCircle2 size={15}/> Each document must be a different PDF file.</p></Card>{formError&&<p className="form-error"><Info size={16}/>{formError}</p>}<div className="form-actions"><p><span>*</span> Required fields</p><Button type="submit" className="submit-button">Submit application <ArrowRight size={17}/></Button></div></form></div><aside className="application-aside"><Card className="aside-card"><div className="aside-card__top"><span className="aside-icon"><Info size={19}/></span><h3>Before you begin</h3></div><p>Please keep the following ready before filling out your application.</p><ul><li><CheckCircle2 size={16}/> Your G.R. number and admission year</li><li><CheckCircle2 size={16}/> Your course and engineering branch</li><li><CheckCircle2 size={16}/> Three different PDF documents</li></ul><div className="aside-tip"><strong>Document guidelines</strong><span>Each PDF should be clear, different, and no larger than 10 MB.</span></div></Card></aside></div>}
+ <footer className="page-footer"><span>© M.H. Saboo Siddik College of Engineering</span><span>Leaving Certificate Application Portal</span></footer></div></main>
 }
+function SearchIcon(){return <FileText size={19}/>}
