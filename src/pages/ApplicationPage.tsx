@@ -10,7 +10,8 @@ import { Field } from '../components/ui/Field'
 type UploadKey = 'idCard' | 'marksheet' | 'feeReceipt'
 type UploadState = Record<UploadKey, File | null>
 type HashState = Record<UploadKey, string | null>
-const branches = ['Computer Engineering', 'Civil Engineering', 'Mechanical Engineering', 'Mech-Automobile Engineering', 'Information Technology', 'Artificial Intelligence and Machine Learning', 'Internet of Things and Cyber Security', 'Blockchain']
+const bachelorBranches = ['Computer Engineering', 'Civil Engineering', 'Mechanical Engineering', 'Mech-Automobile Engineering', 'Information Technology', 'Artificial Intelligence and Machine Learning', 'Internet of Things and Cyber Security', 'Blockchain']
+const masterBranches = ['Construction Engineering and Management', 'Artificial Intelligence and Machine Learning']
 const emptyFiles: UploadState = { idCard: null, marksheet: null, feeReceipt: null }
 const emptyHashes: HashState = { idCard: null, marksheet: null, feeReceipt: null }
 
@@ -21,7 +22,9 @@ export function ApplicationPage() {
   const [fileErrors, setFileErrors] = useState<Partial<Record<UploadKey, string>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
+  const [selectedCourse, setSelectedCourse] = useState('')
   const [selectedBranch, setSelectedBranch] = useState('')
+  const branches = selectedCourse === 'Master Degree' ? masterBranches : selectedCourse === 'Bachelor Degree' ? bachelorBranches : []
 
   async function updateFile(key: UploadKey, file: File | null, error: string) {
     if (error || !file) {
@@ -47,6 +50,10 @@ export function ApplicationPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError('')
+    if (!selectedCourse) {
+      setFormError('Please select your course.')
+      return
+    }
     if (!selectedBranch) {
       setFormError('Please select your engineering branch.')
       return
@@ -91,12 +98,19 @@ export function ApplicationPage() {
                   <Field label="Mobile Number" name="mobile" type="tel" placeholder="+91 98765 43210" autoComplete="tel" pattern="[+0-9\\s-]{10,15}" required />
                   <Field label="G.R. Number" name="grNumber" placeholder="Enter your G.R. number" required />
                   <Field label="Year of Admission" name="admissionYear" type="number" placeholder="e.g. 2022" min="1990" max="2026" required />
-                  <Field label="Course" name="course" placeholder="e.g. Bachelor of Engineering" required />
+                  <div className="field">
+                    <label className="field__label" htmlFor="course">Course <span className="required-mark">*</span></label>
+                    <select id="course" name="course" className="field__input" value={selectedCourse} onChange={event => { setSelectedCourse(event.target.value); setSelectedBranch('') }} required>
+                      <option value="" disabled>Select your course</option>
+                      <option value="Bachelor Degree">Bachelor Degree</option>
+                      <option value="Master Degree">Master Degree</option>
+                    </select>
+                  </div>
                 </div>
                 <div className="branch-picker">
                   <label className="field__label" htmlFor="branch">Branch <span className="required-mark">*</span></label>
-                  <select id="branch" name="branch" className="field__input branch-select" value={selectedBranch} onChange={event => setSelectedBranch(event.target.value)} required>
-                    <option value="" disabled>Select your engineering branch</option>
+                  <select id="branch" name="branch" className="field__input branch-select" value={selectedBranch} disabled={!selectedCourse} onChange={event => setSelectedBranch(event.target.value)} required>
+                    <option value="" disabled>{selectedCourse ? "Select your branch" : "Select a course first"}</option>
                     {branches.map(branch => <option key={branch} value={branch}>{branch}</option>)}
                   </select>
                 </div>
